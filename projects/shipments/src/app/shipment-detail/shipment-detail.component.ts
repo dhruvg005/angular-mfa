@@ -1,7 +1,17 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { PageHeaderComponent, BadgeComponent, ButtonComponent } from 'digital-core';
+
+interface Shipment {
+  id: string;
+  trackingNumber: string;
+  destination: string;
+  status: string;
+  estimatedDelivery: string;
+  carrier: string;
+  weight: string;
+}
 
 @Component({
   selector: 'app-shipment-detail',
@@ -16,10 +26,16 @@ import { PageHeaderComponent, BadgeComponent, ButtonComponent } from 'digital-co
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
   `
 })
-export class ShipmentDetailComponent {
-  shipmentId: string;
+export class ShipmentDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
 
-  constructor(private route: ActivatedRoute) {
-    this.shipmentId = this.route.snapshot.paramMap.get('id') ?? '';
+  shipmentId = this.route.snapshot.paramMap.get('id') ?? '';
+  shipment: Shipment | null = null;
+
+  ngOnInit() {
+    this.http.get<Shipment>(`/api/shipments/${this.shipmentId}`).subscribe(data => {
+      this.shipment = data;
+    });
   }
 }

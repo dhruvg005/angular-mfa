@@ -1,7 +1,17 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { PageHeaderComponent, BadgeComponent, ButtonComponent } from 'digital-core';
+
+interface WarehouseItem {
+  id: string;
+  sku: string;
+  name: string;
+  quantity: number;
+  location: string;
+  status: string;
+  category: string;
+}
 
 @Component({
   selector: 'app-warehouse-detail',
@@ -16,10 +26,16 @@ import { PageHeaderComponent, BadgeComponent, ButtonComponent } from 'digital-co
     .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 20px; }
   `
 })
-export class WarehouseDetailComponent {
-  itemId: string;
+export class WarehouseDetailComponent implements OnInit {
+  private route = inject(ActivatedRoute);
+  private http = inject(HttpClient);
 
-  constructor(private route: ActivatedRoute) {
-    this.itemId = this.route.snapshot.paramMap.get('id') ?? '';
+  itemId = this.route.snapshot.paramMap.get('id') ?? '';
+  item: WarehouseItem | null = null;
+
+  ngOnInit() {
+    this.http.get<WarehouseItem>(`/api/warehouse/${this.itemId}`).subscribe(data => {
+      this.item = data;
+    });
   }
 }

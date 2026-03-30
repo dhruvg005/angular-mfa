@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import {
   PageHeaderComponent,
   DataTableComponent,
@@ -15,6 +16,8 @@ interface Shipment {
   destination: string;
   status: string;
   estimatedDelivery: string;
+  carrier: string;
+  weight: string;
 }
 
 @Component({
@@ -30,7 +33,9 @@ interface Shipment {
     .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
   `
 })
-export class ShipmentsListComponent {
+export class ShipmentsListComponent implements OnInit {
+  private http = inject(HttpClient);
+
   columns: TableColumn[] = [
     { key: 'id', label: '#', width: '60px' },
     { key: 'trackingNumber', label: 'Tracking No.' },
@@ -39,19 +44,19 @@ export class ShipmentsListComponent {
     { key: 'estimatedDelivery', label: 'ETA' },
   ];
 
-  allShipments: Shipment[] = [
-    { id: '1', trackingNumber: 'SHP-001', destination: 'New York, NY', status: 'In Transit', estimatedDelivery: '2026-04-01' },
-    { id: '2', trackingNumber: 'SHP-002', destination: 'Los Angeles, CA', status: 'Delivered', estimatedDelivery: '2026-03-28' },
-    { id: '3', trackingNumber: 'SHP-003', destination: 'Chicago, IL', status: 'Pending', estimatedDelivery: '2026-04-03' },
-    { id: '4', trackingNumber: 'SHP-004', destination: 'Houston, TX', status: 'In Transit', estimatedDelivery: '2026-04-02' },
-    { id: '5', trackingNumber: 'SHP-005', destination: 'Phoenix, AZ', status: 'Delivered', estimatedDelivery: '2026-03-29' },
-  ];
+  allShipments: Shipment[] = [];
+  rows: Record<string, unknown>[] = [];
 
-  rows: Record<string, unknown>[] = this.allShipments as unknown as Record<string, unknown>[];
+  ngOnInit() {
+    this.http.get<Shipment[]>('/api/shipments').subscribe(data => {
+      this.allShipments = data;
+      this.rows = data as unknown as Record<string, unknown>[];
+    });
+  }
 
   onSearch(query: string) {
     this.rows = this.allShipments.filter(
-      (s) =>
+      s =>
         s.trackingNumber.toLowerCase().includes(query.toLowerCase()) ||
         s.destination.toLowerCase().includes(query.toLowerCase())
     ) as unknown as Record<string, unknown>[];

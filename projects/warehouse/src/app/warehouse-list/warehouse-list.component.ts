@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import {
   PageHeaderComponent,
   DataTableComponent,
@@ -16,6 +17,7 @@ interface WarehouseItem {
   quantity: number;
   location: string;
   status: string;
+  category: string;
 }
 
 @Component({
@@ -31,7 +33,9 @@ interface WarehouseItem {
     .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
   `
 })
-export class WarehouseListComponent {
+export class WarehouseListComponent implements OnInit {
+  private http = inject(HttpClient);
+
   columns: TableColumn[] = [
     { key: 'id', label: '#', width: '60px' },
     { key: 'sku', label: 'SKU' },
@@ -41,19 +45,19 @@ export class WarehouseListComponent {
     { key: 'status', label: 'Status' },
   ];
 
-  allItems: WarehouseItem[] = [
-    { id: '1', sku: 'WH-A100', name: 'Industrial Sensor', quantity: 240, location: 'Aisle A-1', status: 'In Stock' },
-    { id: '2', sku: 'WH-B202', name: 'Hydraulic Pump', quantity: 18, location: 'Aisle B-5', status: 'Low Stock' },
-    { id: '3', sku: 'WH-C303', name: 'Control Panel', quantity: 0, location: 'Aisle C-2', status: 'Out of Stock' },
-    { id: '4', sku: 'WH-D404', name: 'Safety Valve', quantity: 90, location: 'Aisle D-3', status: 'In Stock' },
-    { id: '5', sku: 'WH-E505', name: 'Flow Meter', quantity: 55, location: 'Aisle E-1', status: 'In Stock' },
-  ];
+  allItems: WarehouseItem[] = [];
+  rows: Record<string, unknown>[] = [];
 
-  rows: Record<string, unknown>[] = this.allItems as unknown as Record<string, unknown>[];
+  ngOnInit() {
+    this.http.get<WarehouseItem[]>('/api/warehouse').subscribe(data => {
+      this.allItems = data;
+      this.rows = data as unknown as Record<string, unknown>[];
+    });
+  }
 
   onSearch(query: string) {
     this.rows = this.allItems.filter(
-      (item) =>
+      item =>
         item.sku.toLowerCase().includes(query.toLowerCase()) ||
         item.name.toLowerCase().includes(query.toLowerCase())
     ) as unknown as Record<string, unknown>[];

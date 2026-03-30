@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/json-server/schema.json",
+  "shipments": [
+    { "id": "1", "trackingNumber": "SHP-001", "destination": "New York, NY", "status": "In Transit", "estimatedDelivery": "2026-04-01", "carrier": "FedEx", "weight": "2.5kg" },
+    { "id": "2", "trackingNumber": "SHP-002", "destination": "Los Angeles, CA", "status": "Delivered", "estimatedDelivery": "2026-03-28", "carrier": "UPS", "weight": "1.2kg" },
+    { "id": "3", "trackingNumber": "SHP-003", "destination": "Chicago, IL", "status": "Pending", "estimatedDelivery": "2026-04-03", "carrier": "DHL", "weight": "4.0kg" },
+    { "id": "4", "trackingNumber": "SHP-004", "destination": "Houston, TX", "status": "In Transit", "estimatedDelivery": "2026-04-02", "carrier": "FedEx", "weight": "0.8kg" },
+    { "id": "5", "trackingNumber": "SHP-005", "destination": "Phoenix, AZ", "status": "Delivered", "estimatedDelivery": "2026-03-29", "carrier": "UPS", "weight": "3.1kg" }
+  ],
+  "warehouse": [
+    { "id": "1", "sku": "WH-A100", "name": "Industrial Sensor", "quantity": 240, "location": "Aisle A-1", "status": "In Stock", "category": "Electronics" },
+    { "id": "2", "sku": "WH-B202", "name": "Hydraulic Pump", "quantity": 18, "location": "Aisle B-5", "status": "Low Stock", "category": "Machinery" },
+    { "id": "3", "sku": "WH-C303", "name": "Control Panel", "quantity": 0, "location": "Aisle C-2", "status": "Out of Stock", "category": "Electronics" },
+    { "id": "4", "sku": "WH-D404", "name": "Safety Valve", "quantity": 90, "location": "Aisle D-3", "status": "In Stock", "category": "Safety" },
+    { "id": "5", "sku": "WH-E505", "name": "Flow Meter", "quantity": 55, "location": "Aisle E-1", "status": "In Stock", "category": "Instruments" }
+  ],
+  "users": [
+    { "id": "1", "name": "Alice Johnson", "email": "alice@symphony.com", "role": "Admin", "status": "Active" },
+    { "id": "2", "name": "Bob Smith", "email": "bob@symphony.com", "role": "Operator", "status": "Active" },
+    { "id": "3", "name": "Carol White", "email": "carol@symphony.com", "role": "Viewer", "status": "Inactive" }
+  ]
+}

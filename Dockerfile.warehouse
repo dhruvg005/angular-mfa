@@ -1,0 +1,51 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Dockerfile.warehouse
+# Serves the warehouse micro-frontend via Kestrel on port 5002
+# Exposes remoteEntry.js for Module Federation consumption by the host app
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ── Stage 1: Angular Build ───────────────────────────────────────────────────
+FROM node:20-alpine AS ng-build
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+# Build shared component library (warehouse depends on digital-core)
+RUN node node_modules/@angular/cli/bin/ng.js build digital-core
+
+# Build warehouse MFE for production
+RUN node node_modules/@angular/cli/bin/ng.js build warehouse --configuration production
+
+
+# ── Stage 2: .NET Build ──────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dotnet-build
+
+WORKDIR /src
+COPY WebApp.Warehouse/WebApp.Warehouse.csproj ./WebApp.Warehouse/
+RUN dotnet restore ./WebApp.Warehouse/WebApp.Warehouse.csproj
+
+COPY WebApp.Warehouse/ ./WebApp.Warehouse/
+RUN dotnet publish ./WebApp.Warehouse/WebApp.Warehouse.csproj \
+      --configuration Release \
+      --output /app/publish \
+      --no-restore
+
+
+# ── Stage 3: Runtime ─────────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+
+WORKDIR /app
+
+COPY --from=dotnet-build /app/publish .
+COPY --from=ng-build /app/dist/warehouse ./wwwroot
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:5002
+
+EXPOSE 5002
+
+ENTRYPOINT ["dotnet", "WebApp.Warehouse.dll"]

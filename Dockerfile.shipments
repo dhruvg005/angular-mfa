@@ -1,0 +1,51 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Dockerfile.shipments
+# Serves the shipments micro-frontend via Kestrel on port 5001
+# Exposes remoteEntry.js for Module Federation consumption by the host app
+# ═══════════════════════════════════════════════════════════════════════════════
+
+
+# ── Stage 1: Angular Build ───────────────────────────────────────────────────
+FROM node:20-alpine AS ng-build
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+# Build shared component library (shipments depends on digital-core)
+RUN node node_modules/@angular/cli/bin/ng.js build digital-core
+
+# Build shipments MFE for production
+RUN node node_modules/@angular/cli/bin/ng.js build shipments --configuration production
+
+
+# ── Stage 2: .NET Build ──────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dotnet-build
+
+WORKDIR /src
+COPY WebApp.Shipments/WebApp.Shipments.csproj ./WebApp.Shipments/
+RUN dotnet restore ./WebApp.Shipments/WebApp.Shipments.csproj
+
+COPY WebApp.Shipments/ ./WebApp.Shipments/
+RUN dotnet publish ./WebApp.Shipments/WebApp.Shipments.csproj \
+      --configuration Release \
+      --output /app/publish \
+      --no-restore
+
+
+# ── Stage 3: Runtime ─────────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+
+WORKDIR /app
+
+COPY --from=dotnet-build /app/publish .
+COPY --from=ng-build /app/dist/shipments ./wwwroot
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:5001
+
+EXPOSE 5001
+
+ENTRYPOINT ["dotnet", "WebApp.Shipments.dll"]

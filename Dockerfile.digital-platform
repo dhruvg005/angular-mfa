@@ -1,0 +1,62 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Dockerfile.digital-platform
+# Serves the host shell app (digital-platform) via Kestrel on port 5000
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# Remote MFE URLs are baked in at Angular build time.
+# Override with: --build-arg SHIPMENTS_REMOTE_URL=https://your-shipments-host
+ARG SHIPMENTS_REMOTE_URL=http://localhost:5001
+ARG WAREHOUSE_REMOTE_URL=http://localhost:5002
+
+
+# ── Stage 1: Angular Build ───────────────────────────────────────────────────
+FROM node:20-alpine AS ng-build
+
+ARG SHIPMENTS_REMOTE_URL
+ARG WAREHOUSE_REMOTE_URL
+
+# Expose as env vars so webpack.prod.config.js can read them
+ENV SHIPMENTS_REMOTE_URL=$SHIPMENTS_REMOTE_URL
+ENV WAREHOUSE_REMOTE_URL=$WAREHOUSE_REMOTE_URL
+
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+COPY . .
+
+# Build shared component library first
+RUN node node_modules/@angular/cli/bin/ng.js build digital-core
+
+# Build host app (production uses webpack.prod.config.js with injected remote URLs)
+RUN node node_modules/@angular/cli/bin/ng.js build digital-platform --configuration production
+
+
+# ── Stage 2: .NET Build ──────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dotnet-build
+
+WORKDIR /src
+COPY WebApp.DigitalPlatform/WebApp.DigitalPlatform.csproj ./WebApp.DigitalPlatform/
+RUN dotnet restore ./WebApp.DigitalPlatform/WebApp.DigitalPlatform.csproj
+
+COPY WebApp.DigitalPlatform/ ./WebApp.DigitalPlatform/
+RUN dotnet publish ./WebApp.DigitalPlatform/WebApp.DigitalPlatform.csproj \
+      --configuration Release \
+      --output /app/publish \
+      --no-restore
+
+
+# ── Stage 3: Runtime ─────────────────────────────────────────────────────────
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+
+WORKDIR /app
+
+COPY --from=dotnet-build /app/publish .
+COPY --from=ng-build /app/dist/digital-platform ./wwwroot
+
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV ASPNETCORE_URLS=http://+:5000
+
+EXPOSE 5000
+
+ENTRYPOINT ["dotnet", "WebApp.DigitalPlatform.dll"]

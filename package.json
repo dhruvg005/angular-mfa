@@ -7,12 +7,14 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "serve:host": "node node_modules/@angular/cli/bin/ng.js serve digital-platform --port 4200",
-    "serve:shipments": "node node_modules/@angular/cli/bin/ng.js serve shipments --port 4201",
-    "serve:warehouse": "node node_modules/@angular/cli/bin/ng.js serve warehouse --port 4202",
-    "serve:all": "concurrently \"npm run serve:shipments\" \"npm run serve:warehouse\" \"npm run serve:host\"",
+    "serve:host": "node node_modules/@angular/cli/bin/ng.js serve digital-platform --port 4200 --proxy-config proxy.conf.js",
+    "serve:shipments": "node node_modules/@angular/cli/bin/ng.js serve shipments --port 4201 --proxy-config proxy.conf.js",
+    "serve:warehouse": "node node_modules/@angular/cli/bin/ng.js serve warehouse --port 4202 --proxy-config proxy.conf.js",
+    "serve:mock": "node server.mjs",
+    "serve:all": "concurrently \"npm run serve:mock\" \"npm run serve:shipments\" \"npm run serve:warehouse\" \"npm run serve:host\"",
     "build:lib": "node node_modules/@angular/cli/bin/ng.js build digital-core",
-    "build:all": "npm run build:lib && concurrently \"node node_modules/@angular/cli/bin/ng.js build digital-platform\" \"node node_modules/@angular/cli/bin/ng.js build shipments\" \"node node_modules/@angular/cli/bin/ng.js build warehouse\""
+    "build:all": "npm run build:lib && concurrently \"node node_modules/@angular/cli/bin/ng.js build digital-platform\" \"node node_modules/@angular/cli/bin/ng.js build shipments\" \"node node_modules/@angular/cli/bin/ng.js build warehouse\"",
+    "build:prod": "npm run build:lib && node node_modules/@angular/cli/bin/ng.js build digital-platform --configuration production && node node_modules/@angular/cli/bin/ng.js build shipments --configuration production && node node_modules/@angular/cli/bin/ng.js build warehouse --configuration production"
   },
   "private": true,
   "dependencies": {
@@ -36,6 +38,7 @@
     "@types/jasmine": "~5.1.0",
     "concurrently": "^9.2.1",
     "jasmine-core": "~5.1.0",
+    "json-server": "^1.0.0-beta.15",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
     "karma-coverage": "~2.2.0",

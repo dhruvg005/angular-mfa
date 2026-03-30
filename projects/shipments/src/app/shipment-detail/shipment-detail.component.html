@@ -4,23 +4,35 @@
   </dc-button>
 </dc-page-header>
 
-<div class="card">
-  <div class="detail-grid">
-    <div class="detail-field">
-      <div class="detail-label">Tracking Number</div>
-      <div class="detail-value">SHP-00{{ shipmentId }}</div>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Status</div>
-      <dc-badge status="info" label="In Transit"></dc-badge>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Destination</div>
-      <div class="detail-value">New York, NY</div>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Estimated Delivery</div>
-      <div class="detail-value">2026-04-01</div>
+@if (shipment) {
+  <div class="card">
+    <div class="detail-grid">
+      <div class="detail-field">
+        <div class="detail-label">Tracking Number</div>
+        <div class="detail-value">{{ shipment.trackingNumber }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Status</div>
+        <dc-badge status="info" [label]="shipment.status"></dc-badge>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Destination</div>
+        <div class="detail-value">{{ shipment.destination }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Estimated Delivery</div>
+        <div class="detail-value">{{ shipment.estimatedDelivery }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Carrier</div>
+        <div class="detail-value">{{ shipment.carrier }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Weight</div>
+        <div class="detail-value">{{ shipment.weight }}</div>
+      </div>
     </div>
   </div>
-</div>
+} @else {
+  <div class="card">Loading...</div>
+}

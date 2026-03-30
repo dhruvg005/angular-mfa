@@ -4,23 +4,31 @@
   </dc-button>
 </dc-page-header>
 
-<div class="card">
-  <div class="detail-grid">
-    <div class="detail-field">
-      <div class="detail-label">SKU</div>
-      <div class="detail-value">WH-A{{ itemId }}00</div>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Status</div>
-      <dc-badge status="success" label="In Stock"></dc-badge>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Location</div>
-      <div class="detail-value">Aisle A-1</div>
-    </div>
-    <div class="detail-field">
-      <div class="detail-label">Quantity</div>
-      <div class="detail-value">240</div>
+@if (item) {
+  <div class="card">
+    <div class="detail-grid">
+      <div class="detail-field">
+        <div class="detail-label">SKU</div>
+        <div class="detail-value">{{ item.sku }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Status</div>
+        <dc-badge status="success" [label]="item.status"></dc-badge>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Location</div>
+        <div class="detail-value">{{ item.location }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Quantity</div>
+        <div class="detail-value">{{ item.quantity }}</div>
+      </div>
+      <div class="detail-field">
+        <div class="detail-label">Category</div>
+        <div class="detail-value">{{ item.category }}</div>
+      </div>
     </div>
   </div>
-</div>
+} @else {
+  <div class="card">Loading...</div>
+}
