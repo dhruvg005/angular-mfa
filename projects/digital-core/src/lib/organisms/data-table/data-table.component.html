@@ -1,0 +1,25 @@
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        @for (col of columns; track col.key) {
+          <th [style.width]="col.width">{{ col.label }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (rows.length === 0) {
+        <tr>
+          <td [attr.colspan]="columns.length" class="empty">{{ emptyMessage }}</td>
+        </tr>
+      }
+      @for (row of rows; track $index) {
+        <tr>
+          @for (col of columns; track col.key) {
+            <td>{{ row[col.key] }}</td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,8 @@
+<div class="search-bar">
+  <dc-input
+    [placeholder]="placeholder"
+    [(ngModel)]="query"
+    (keydown)="onKeyDown($event)"
+  ></dc-input>
+  <dc-button variant="primary" (clicked)="onSearch()">Search</dc-button>
+</div>

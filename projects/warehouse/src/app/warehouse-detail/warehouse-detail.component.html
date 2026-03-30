@@ -1,0 +1,26 @@
+<dc-page-header [title]="'Item #' + itemId" subtitle="Warehouse item details">
+  <dc-button variant="secondary">
+    <a routerLink="/warehouse">Back to List</a>
+  </dc-button>
+</dc-page-header>
+
+<div class="card">
+  <div class="detail-grid">
+    <div class="detail-field">
+      <div class="detail-label">SKU</div>
+      <div class="detail-value">WH-A{{ itemId }}00</div>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Status</div>
+      <dc-badge status="success" label="In Stock"></dc-badge>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Location</div>
+      <div class="detail-value">Aisle A-1</div>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Quantity</div>
+      <div class="detail-value">240</div>
+    </div>
+  </div>
+</div>

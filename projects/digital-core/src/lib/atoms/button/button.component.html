@@ -1,0 +1,8 @@
+<button
+  [class]="variant + ' ' + size"
+  [type]="type"
+  [disabled]="disabled"
+  (click)="!disabled && clicked.emit()"
+>
+  <ng-content></ng-content>
+</button>

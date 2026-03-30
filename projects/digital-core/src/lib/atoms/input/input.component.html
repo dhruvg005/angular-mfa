@@ -1,0 +1,19 @@
+<div class="field">
+  @if (label) {
+    <label>{{ label }}</label>
+  }
+  <input
+    [type]="type"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [class.error]="!!errorMessage"
+    [value]="value"
+    (input)="onInput($event)"
+    (blur)="onTouched()"
+  />
+  @if (errorMessage) {
+    <span class="error-msg">{{ errorMessage }}</span>
+  } @else if (hint) {
+    <span class="hint">{{ hint }}</span>
+  }
+</div>

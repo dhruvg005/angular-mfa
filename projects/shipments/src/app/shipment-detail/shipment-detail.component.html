@@ -1,0 +1,26 @@
+<dc-page-header [title]="'Shipment #' + shipmentId" subtitle="Shipment details">
+  <dc-button variant="secondary">
+    <a routerLink="/shipments">Back to List</a>
+  </dc-button>
+</dc-page-header>
+
+<div class="card">
+  <div class="detail-grid">
+    <div class="detail-field">
+      <div class="detail-label">Tracking Number</div>
+      <div class="detail-value">SHP-00{{ shipmentId }}</div>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Status</div>
+      <dc-badge status="info" label="In Transit"></dc-badge>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Destination</div>
+      <div class="detail-value">New York, NY</div>
+    </div>
+    <div class="detail-field">
+      <div class="detail-label">Estimated Delivery</div>
+      <div class="detail-value">2026-04-01</div>
+    </div>
+  </div>
+</div>

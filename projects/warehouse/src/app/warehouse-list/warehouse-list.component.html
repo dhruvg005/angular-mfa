@@ -1,0 +1,24 @@
+<dc-page-header title="Warehouse" subtitle="Manage inventory and stock levels">
+  <dc-button variant="primary">Add Item</dc-button>
+</dc-page-header>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-value">{{ allItems.length }}</div>
+    <div class="stat-label">Total Items</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">3</div>
+    <div class="stat-label">In Stock</div>
+  </div>
+  <div class="stat">
+    <div class="stat-value">1</div>
+    <div class="stat-label">Out of Stock</div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <dc-search-bar placeholder="Search by SKU or item name..." (search)="onSearch($event)"></dc-search-bar>
+</div>
+
+<dc-data-table [columns]="columns" [rows]="rows" emptyMessage="No items found"></dc-data-table>

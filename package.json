@@ -1,0 +1,48 @@
+{
+  "name": "symphony-workspace",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "node node_modules/@angular/cli/bin/ng.js",
+    "start": "npm run serve:host",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "serve:host": "node node_modules/@angular/cli/bin/ng.js serve digital-platform --port 4200",
+    "serve:shipments": "node node_modules/@angular/cli/bin/ng.js serve shipments --port 4201",
+    "serve:warehouse": "node node_modules/@angular/cli/bin/ng.js serve warehouse --port 4202",
+    "serve:all": "concurrently \"npm run serve:shipments\" \"npm run serve:warehouse\" \"npm run serve:host\"",
+    "build:lib": "node node_modules/@angular/cli/bin/ng.js build digital-core",
+    "build:all": "npm run build:lib && concurrently \"node node_modules/@angular/cli/bin/ng.js build digital-platform\" \"node node_modules/@angular/cli/bin/ng.js build shipments\" \"node node_modules/@angular/cli/bin/ng.js build warehouse\""
+  },
+  "private": true,
+  "dependencies": {
+    "@angular-architects/module-federation": "^17.0.8",
+    "@angular/animations": "^17.3.0",
+    "@angular/common": "^17.3.0",
+    "@angular/compiler": "^17.3.0",
+    "@angular/core": "^17.3.0",
+    "@angular/forms": "^17.3.0",
+    "@angular/platform-browser": "^17.3.0",
+    "@angular/platform-browser-dynamic": "^17.3.0",
+    "@angular/router": "^17.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.14.3"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "^17.3.17",
+    "@angular/cli": "^17.3.17",
+    "@angular/compiler-cli": "^17.3.0",
+    "@types/jasmine": "~5.1.0",
+    "concurrently": "^9.2.1",
+    "jasmine-core": "~5.1.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "ng-packagr": "^17.3.0",
+    "ngx-build-plus": "^17.0.0",
+    "typescript": "~5.4.2"
+  }
+}
