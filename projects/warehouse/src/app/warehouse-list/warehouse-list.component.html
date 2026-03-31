@@ -21,4 +21,4 @@
   <dc-search-bar placeholder="Search by SKU or item name..." (search)="onSearch($event)"></dc-search-bar>
 </div>
 
-<dc-data-table [columns]="columns" [rows]="rows" emptyMessage="No items found"></dc-data-table>
+<dc-data-table [columns]="columns" [rows]="rows" emptyMessage="No items found" (rowClick)="onRowClick($event)"></dc-data-table>

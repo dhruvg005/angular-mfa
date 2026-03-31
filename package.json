@@ -12,6 +12,7 @@
     "serve:warehouse": "node node_modules/@angular/cli/bin/ng.js serve warehouse --port 4202 --proxy-config proxy.conf.js",
     "serve:mock": "node server.mjs",
     "serve:all": "concurrently \"npm run serve:mock\" \"npm run serve:shipments\" \"npm run serve:warehouse\" \"npm run serve:host\"",
+    "serve:prod": "concurrently \"npm run serve:mock\" \"node server.prod.mjs\"",
     "build:lib": "node node_modules/@angular/cli/bin/ng.js build digital-core",
     "build:all": "npm run build:lib && concurrently \"node node_modules/@angular/cli/bin/ng.js build digital-platform\" \"node node_modules/@angular/cli/bin/ng.js build shipments\" \"node node_modules/@angular/cli/bin/ng.js build warehouse\"",
     "build:prod": "npm run build:lib && node node_modules/@angular/cli/bin/ng.js build digital-platform --configuration production && node node_modules/@angular/cli/bin/ng.js build shipments --configuration production && node node_modules/@angular/cli/bin/ng.js build warehouse --configuration production"

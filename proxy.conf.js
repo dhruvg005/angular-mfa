@@ -12,6 +12,23 @@ const MOCK_SERVER = 'http://localhost:3000';
  * Usage: ng serve <project> --proxy-config ../../proxy.conf.js
  */
 const proxyConfig = {
+  // Shipments micro-app  →  /digitalshipments/** proxied to port 4201
+  '/digitalshipments/**': {
+    target: 'http://localhost:4201',
+    pathRewrite: { '^/digitalshipments': '' },
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
+
+  // Warehouse micro-app  →  /digitalwarehouse/** proxied to port 4202
+  '/digitalwarehouse/**': {
+    target: 'http://localhost:4202',
+    pathRewrite: { '^/digitalwarehouse': '' },
+    secure: false,
+    changeOrigin: true,
+    logLevel: 'debug',
+  },
   // Shipments API  →  GET /api/shipments, /api/shipments/:id, /api/shipments/stats
   '/api/shipments': {
     target: MOCK_SERVER,

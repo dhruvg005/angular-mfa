@@ -14,7 +14,7 @@
         </tr>
       }
       @for (row of rows; track $index) {
-        <tr>
+        <tr (click)="rowClick.emit(row)" [style.cursor]="rowClick.observed ? 'pointer' : 'default'">
           @for (col of columns; track col.key) {
             <td>{{ row[col.key] }}</td>
           }

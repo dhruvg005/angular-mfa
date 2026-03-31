@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import {
   PageHeaderComponent,
@@ -35,6 +35,7 @@ interface WarehouseItem {
 })
 export class WarehouseListComponent implements OnInit {
   private http = inject(HttpClient);
+  private router = inject(Router);
 
   columns: TableColumn[] = [
     { key: 'id', label: '#', width: '60px' },
@@ -53,6 +54,10 @@ export class WarehouseListComponent implements OnInit {
       this.allItems = data;
       this.rows = data as unknown as Record<string, unknown>[];
     });
+  }
+
+  onRowClick(row: Record<string, unknown>) {
+    this.router.navigate(['/warehouse', row['id']]);
   }
 
   onSearch(query: string) {

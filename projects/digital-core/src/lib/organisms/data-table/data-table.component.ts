@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export interface TableColumn {
@@ -36,4 +36,5 @@ export class DataTableComponent {
   @Input() columns: TableColumn[] = [];
   @Input() rows: Record<string, unknown>[] = [];
   @Input() emptyMessage = 'No data available';
+  @Output() rowClick = new EventEmitter<Record<string, unknown>>();
 }

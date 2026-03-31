@@ -3,9 +3,11 @@
   "compilerOptions": {
     "outDir": "./dist/out-tsc",
     "paths": {
+      "digital-core/l3": [
+        "./projects/digital-core/l3"
+      ],
       "digital-core": [
-        "./dist/digital-core",
-        "./projects/digital-core/src/public-api.ts"
+        "./projects/digital-core/src"
       ]
     },
     "strict": true,

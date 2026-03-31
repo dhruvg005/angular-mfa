@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { PageHeaderComponent, BadgeComponent, ButtonComponent } from 'digital-core';
+import { L3BannerComponent } from 'digital-core/l3';
 
 interface WarehouseItem {
   id: string;
@@ -16,7 +17,7 @@ interface WarehouseItem {
 @Component({
   selector: 'app-warehouse-detail',
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, BadgeComponent, ButtonComponent],
+  imports: [RouterLink, PageHeaderComponent, BadgeComponent, ButtonComponent, L3BannerComponent],
   templateUrl: './warehouse-detail.component.html',
   styles: `
     .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
