@@ -1,29 +1,18 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, Injector, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import {
   PageHeaderComponent,
   DataTableComponent,
   SearchBarComponent,
-  BadgeComponent,
   ButtonComponent,
-  TableColumn,
 } from 'digital-core';
-
-interface WarehouseItem {
-  id: string;
-  sku: string;
-  name: string;
-  quantity: number;
-  location: string;
-  status: string;
-  category: string;
-}
+import { WarehouseListFacade } from '../facades/warehouse-list.facade';
 
 @Component({
   selector: 'app-warehouse-list',
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, DataTableComponent, SearchBarComponent, BadgeComponent, ButtonComponent],
+  imports: [PageHeaderComponent, DataTableComponent, SearchBarComponent, ButtonComponent],
   templateUrl: './warehouse-list.component.html',
   styles: `
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
@@ -33,38 +22,24 @@ interface WarehouseItem {
     .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
   `
 })
-export class WarehouseListComponent implements OnInit {
-  private http = inject(HttpClient);
+export class WarehouseListComponent implements OnInit, OnDestroy {
+  private ngUnsubscribe$ = new Subject<void>();
   private router = inject(Router);
 
-  columns: TableColumn[] = [
-    { key: 'id', label: '#', width: '60px' },
-    { key: 'sku', label: 'SKU' },
-    { key: 'name', label: 'Item Name' },
-    { key: 'quantity', label: 'Quantity' },
-    { key: 'location', label: 'Location' },
-    { key: 'status', label: 'Status' },
-  ];
-
-  allItems: WarehouseItem[] = [];
-  rows: Record<string, unknown>[] = [];
+  // Component just creates facade — zero business logic here
+  readonly facade = new WarehouseListFacade(inject(Injector));
 
   ngOnInit() {
-    this.http.get<WarehouseItem[]>('/api/warehouse').subscribe(data => {
-      this.allItems = data;
-      this.rows = data as unknown as Record<string, unknown>[];
-    });
+    this.facade.ngUnsubscribe$ = this.ngUnsubscribe$;
+    this.facade.loadData();
   }
 
   onRowClick(row: Record<string, unknown>) {
-    this.router.navigate(['/warehouse', row['id']]);
+    this.router.navigate([this.facade.config.detailRoute, row['id']]);
   }
 
-  onSearch(query: string) {
-    this.rows = this.allItems.filter(
-      item =>
-        item.sku.toLowerCase().includes(query.toLowerCase()) ||
-        item.name.toLowerCase().includes(query.toLowerCase())
-    ) as unknown as Record<string, unknown>[];
+  ngOnDestroy() {
+    this.ngUnsubscribe$.next();
+    this.ngUnsubscribe$.complete();
   }
 }

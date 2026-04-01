@@ -117,7 +117,7 @@ function handleDelete(res, resource, id) {
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 
-const RESOURCES = ['shipments', 'warehouse', 'users'];
+const RESOURCES = ['shipments', 'warehouse', 'users', 'shipment-cards'];
 
 async function router(req, res) {
   const method = req.method;

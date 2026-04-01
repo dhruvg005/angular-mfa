@@ -47,6 +47,15 @@ const proxyConfig = {
     logLevel: 'debug',
   },
 
+  // Shipment Cards API  →  GET /api/shipment-cards
+  '/api/shipment-cards': {
+    target: MOCK_SERVER,
+    secure: false,
+    changeOrigin: true,
+    pathRewrite: { '^/api': '' },
+    logLevel: 'debug',
+  },
+
   // Users API  →  GET /api/users, /api/users/:id
   '/api/users': {
     target: MOCK_SERVER,

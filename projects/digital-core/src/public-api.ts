@@ -2,6 +2,13 @@
  * Public API Surface of digital-core
  */
 
+// Config + Facade base
+export * from './lib/config/list-page-config.interface';
+export * from './lib/facades/base-list.facade';
+
+// Directives
+export * from './lib/directives/observe-visibility.directive';
+
 // Atoms
 export * from './lib/atoms/button/button.component';
 export * from './lib/atoms/input/input.component';

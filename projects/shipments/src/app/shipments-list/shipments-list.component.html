@@ -1,24 +1,35 @@
-<dc-page-header title="Shipments" subtitle="Track and manage all shipments">
+<dc-page-header [title]="facade.config.pageTitle" [subtitle]="facade.config.pageSubtitle">
   <dc-button variant="primary">New Shipment</dc-button>
 </dc-page-header>
 
 <div class="stats">
   <div class="stat">
-    <div class="stat-value">{{ allShipments.length }}</div>
+    <div class="stat-value">{{ facade.htmlBindings.totalCount }}</div>
     <div class="stat-label">Total</div>
   </div>
   <div class="stat">
-    <div class="stat-value">2</div>
+    <div class="stat-value">{{ facade.htmlBindings.isLoading ? '-' : '2' }}</div>
     <div class="stat-label">In Transit</div>
   </div>
   <div class="stat">
-    <div class="stat-value">2</div>
+    <div class="stat-value">{{ facade.htmlBindings.isLoading ? '-' : '2' }}</div>
     <div class="stat-label">Delivered</div>
   </div>
 </div>
 
 <div class="toolbar">
-  <dc-search-bar placeholder="Search by tracking number or destination..." (search)="onSearch($event)"></dc-search-bar>
+  <dc-search-bar
+    [placeholder]="facade.config.searchPlaceholder"
+    (search)="facade.search($event)">
+  </dc-search-bar>
 </div>
 
-<dc-data-table [columns]="columns" [rows]="rows" emptyMessage="No shipments found"></dc-data-table>
+<dc-data-table
+  [columns]="facade.config.columns"
+  [rows]="facade.htmlBindings.rows"
+  [emptyMessage]="facade.config.emptyMessage"
+  (rowClick)="onRowClick($event)">
+</dc-data-table>
+
+<!-- Dashboard — API drives which cards appear, each loads lazily on scroll -->
+<app-shipments-dashboard></app-shipments-dashboard>

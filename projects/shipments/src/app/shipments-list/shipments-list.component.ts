@@ -1,29 +1,20 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
+import { Component, inject, Injector, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
 import {
   PageHeaderComponent,
   DataTableComponent,
   SearchBarComponent,
-  BadgeComponent,
   ButtonComponent,
-  TableColumn,
+  BaseListFacade,
 } from 'digital-core';
-
-interface Shipment {
-  id: string;
-  trackingNumber: string;
-  destination: string;
-  status: string;
-  estimatedDelivery: string;
-  carrier: string;
-  weight: string;
-}
+import { ShipmentsListFacade } from '../facades/shipments-list.facade';
+import { ShipmentsDashboardComponent } from '../shipments-dashboard/shipments-dashboard.component';
 
 @Component({
   selector: 'app-shipments-list',
   standalone: true,
-  imports: [RouterLink, PageHeaderComponent, DataTableComponent, SearchBarComponent, BadgeComponent, ButtonComponent],
+  imports: [PageHeaderComponent, DataTableComponent, SearchBarComponent, ButtonComponent, ShipmentsDashboardComponent],
   templateUrl: './shipments-list.component.html',
   styles: `
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
@@ -33,32 +24,33 @@ interface Shipment {
     .stat-label { font-size: 12px; color: #6b7280; margin-top: 4px; }
   `
 })
-export class ShipmentsListComponent implements OnInit {
-  private http = inject(HttpClient);
+export class ShipmentsListComponent implements OnInit, OnDestroy {
+  private ngUnsubscribe$ = new Subject<void>();
+  private router = inject(Router);
+  private injector = inject(Injector);
+  private route = inject(ActivatedRoute);
 
-  columns: TableColumn[] = [
-    { key: 'id', label: '#', width: '60px' },
-    { key: 'trackingNumber', label: 'Tracking No.' },
-    { key: 'destination', label: 'Destination' },
-    { key: 'status', label: 'Status' },
-    { key: 'estimatedDelivery', label: 'ETA' },
-  ];
+  // Picks facade from route data — falls back to default ShipmentsListFacade
+  readonly facade: BaseListFacade<Record<string, unknown>> = this.createFacade();
 
-  allShipments: Shipment[] = [];
-  rows: Record<string, unknown>[] = [];
-
-  ngOnInit() {
-    this.http.get<Shipment[]>('/api/shipments').subscribe(data => {
-      this.allShipments = data;
-      this.rows = data as unknown as Record<string, unknown>[];
-    });
+  private createFacade(): BaseListFacade<Record<string, unknown>> {
+    const FacadeClass = this.route.snapshot.data['facade'];
+    return FacadeClass
+      ? new FacadeClass(this.injector)
+      : new ShipmentsListFacade(this.injector);
   }
 
-  onSearch(query: string) {
-    this.rows = this.allShipments.filter(
-      s =>
-        s.trackingNumber.toLowerCase().includes(query.toLowerCase()) ||
-        s.destination.toLowerCase().includes(query.toLowerCase())
-    ) as unknown as Record<string, unknown>[];
+  ngOnInit() {
+    this.facade.ngUnsubscribe$ = this.ngUnsubscribe$;
+    this.facade.loadData();
+  }
+
+  onRowClick(row: Record<string, unknown>) {
+    this.router.navigate([this.facade.config.detailRoute, row['id']]);
+  }
+
+  ngOnDestroy() {
+    this.ngUnsubscribe$.next();
+    this.ngUnsubscribe$.complete();
   }
 }

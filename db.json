@@ -14,6 +14,11 @@
     { "id": "4", "sku": "WH-D404", "name": "Safety Valve", "quantity": 90, "location": "Aisle D-3", "status": "In Stock", "category": "Safety" },
     { "id": "5", "sku": "WH-E505", "name": "Flow Meter", "quantity": 55, "location": "Aisle E-1", "status": "In Stock", "category": "Instruments" }
   ],
+  "shipment-cards": [
+    { "id": "1", "key": "all", "title": "All Shipments" },
+    { "id": "2", "key": "in-transit", "title": "In Transit" },
+    { "id": "3", "key": "delivered", "title": "Delivered" }
+  ],
   "users": [
     { "id": "1", "name": "Alice Johnson", "email": "alice@symphony.com", "role": "Admin", "status": "Active" },
     { "id": "2", "name": "Bob Smith", "email": "bob@symphony.com", "role": "Operator", "status": "Active" },
