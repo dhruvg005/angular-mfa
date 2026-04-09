@@ -19,7 +19,7 @@ Build 3 Docker images (digital-platform, shipments, warehouse) via Jenkins, push
 
 **Ways to reduce cost:**
 - Use **Azure Free Account** — $200 credit for 30 days
-- **Stop the cluster** when not in use: `az aks stop --name symphony-aks --resource-group symphony-rg`
+- **Stop the cluster** when not in use: `az aks stop --name supplychain-aks --resource-group supplychain-rg`
 - Use **Spot nodes** — up to 80% cheaper
 
 ---
@@ -45,7 +45,7 @@ Azure
       ├── ACR (stores Docker images)
       └── AKS (runs Docker images)
            └── Kubernetes Cluster
-                └── Namespace: symphony
+                └── Namespace: supplychain
                      ├── Deployment: digital-platform
                      ├── Deployment: shipments
                      ├── Deployment: warehouse
@@ -59,24 +59,24 @@ Azure
 
 - [ ] Create an **Azure Resource Group**
   ```bash
-  az group create --name symphony-rg --location eastus
+  az group create --name supplychain-rg --location eastus
   ```
 
 - [ ] Create an **Azure Container Registry (ACR)**
   ```bash
-  az acr create --resource-group symphony-rg --name symphonyacr --sku Basic
+  az acr create --resource-group supplychain-rg --name supplychainacr --sku Basic
   ```
 
 - [ ] Create an **AKS Cluster**
   ```bash
-  az aks create --resource-group symphony-rg --name symphony-aks \
+  az aks create --resource-group supplychain-rg --name supplychain-aks \
     --node-count 2 --generate-ssh-keys \
-    --attach-acr symphonyacr
+    --attach-acr supplychainacr
   ```
 
 - [ ] Get AKS credentials locally
   ```bash
-  az aks get-credentials --resource-group symphony-rg --name symphony-aks
+  az aks get-credentials --resource-group supplychain-rg --name supplychain-aks
   ```
 
 ---
@@ -125,7 +125,7 @@ These files need to be created before the Jenkins pipeline can deploy:
 - [ ] `k8s/ingress.yaml` — Ingress to route external traffic to the 3 services
 
 Each deployment should:
-- Pull image from ACR (`symphonyacr.azurecr.io/<app>:<tag>`)
+- Pull image from ACR (`supplychainacr.azurecr.io/<app>:<tag>`)
 - Set `imagePullPolicy: Always`
 - Define resource requests/limits
 - Use a `LoadBalancer` or `ClusterIP` service type
@@ -138,9 +138,9 @@ The Jenkinsfile will build and push these images:
 
 | App | ACR Image |
 |-----|-----------|
-| digital-platform | `symphonyacr.azurecr.io/digital-platform:<tag>` |
-| shipments | `symphonyacr.azurecr.io/shipments:<tag>` |
-| warehouse | `symphonyacr.azurecr.io/warehouse:<tag>` |
+| digital-platform | `supplychainacr.azurecr.io/digital-platform:<tag>` |
+| shipments | `supplychainacr.azurecr.io/shipments:<tag>` |
+| warehouse | `supplychainacr.azurecr.io/warehouse:<tag>` |
 
 `<tag>` = Jenkins `BUILD_NUMBER` (e.g., `42`)
 
@@ -173,16 +173,16 @@ When building the `digital-platform` image, the remote MFE URLs must be passed a
 
 - [ ] Create a namespace for the apps:
   ```bash
-  kubectl create namespace symphony
+  kubectl create namespace supplychain
   ```
 
 - [ ] Create ACR image pull secret in the namespace:
   ```bash
   kubectl create secret docker-registry acr-secret \
-    --docker-server=symphonyacr.azurecr.io \
+    --docker-server=supplychainacr.azurecr.io \
     --docker-username=<acr-username> \
     --docker-password=<acr-password> \
-    --namespace=symphony
+    --namespace=supplychain
   ```
 
 ---
@@ -192,7 +192,7 @@ When building the `digital-platform` image, the remote MFE URLs must be passed a
 ### Option A — You already own a domain
 1. Deploy apps to AKS and get the Ingress external IP:
    ```bash
-   kubectl get ingress -n symphony
+   kubectl get ingress -n supplychain
    ```
 2. Go to your domain registrar (GoDaddy, Namecheap, etc.)
 3. Add a **DNS A Record**:
@@ -217,7 +217,7 @@ Recommended registrar: **Cloudflare** — cheapest + free SSL + free DNS managem
 
 ### How it all connects
 ```
-User types: https://symphony.com
+User types: https://supplychain.com
         ↓
    DNS A Record → resolves to AKS Ingress External IP
         ↓
@@ -233,8 +233,8 @@ User types: https://symphony.com
 ## 10. Post-Setup Verification
 
 - [ ] Trigger Jenkins pipeline manually — confirm all 3 images build and push to ACR
-- [ ] Confirm pods are running: `kubectl get pods -n symphony`
-- [ ] Confirm services are reachable: `kubectl get svc -n symphony`
+- [ ] Confirm pods are running: `kubectl get pods -n supplychain`
+- [ ] Confirm services are reachable: `kubectl get svc -n supplychain`
 - [ ] Open domain/IP in browser — shipments and warehouse MFEs should load via Module Federation
 
 ---
@@ -243,24 +243,24 @@ User types: https://symphony.com
 
 ```bash
 # View ACR images
-az acr repository list --name symphonyacr
+az acr repository list --name supplychainacr
 
 # Check AKS pods
-kubectl get pods -n symphony
+kubectl get pods -n supplychain
 
 # Check AKS services / external IPs
-kubectl get svc -n symphony
+kubectl get svc -n supplychain
 
 # Force re-deploy after new image push
-kubectl rollout restart deployment/digital-platform -n symphony
-kubectl rollout restart deployment/shipments -n symphony
-kubectl rollout restart deployment/warehouse -n symphony
+kubectl rollout restart deployment/digital-platform -n supplychain
+kubectl rollout restart deployment/shipments -n supplychain
+kubectl rollout restart deployment/warehouse -n supplychain
 
 # Stop AKS cluster (to save cost)
-az aks stop --name symphony-aks --resource-group symphony-rg
+az aks stop --name supplychain-aks --resource-group supplychain-rg
 
 # Start AKS cluster again
-az aks start --name symphony-aks --resource-group symphony-rg
+az aks start --name supplychain-aks --resource-group supplychain-rg
 ```
 
 ---
@@ -302,10 +302,10 @@ kubectl get pods
 ### 6. Fake a domain (no purchase needed)
 Edit `/etc/hosts`:
 ```
-127.0.0.1   symphony.local
-127.0.0.1   shipments.symphony.local
-127.0.0.1   warehouse.symphony.local
+127.0.0.1   supplychain.local
+127.0.0.1   shipments.supplychain.local
+127.0.0.1   warehouse.supplychain.local
 ```
-Access at `http://symphony.local` — works only on your machine, completely free.
+Access at `http://supplychain.local` — works only on your machine, completely free.
 
 > Everything above maps 1:1 to the real Azure setup — the only difference is local URLs instead of Azure URLs.

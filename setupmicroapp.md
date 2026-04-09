@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides step-by-step instructions for setting up a new microapp with module federation in the Symphony Angular platform. Module federation allows you to split your application into independently deployable micro-frontends.
+This guide provides step-by-step instructions for setting up a new microapp with module federation in the SupplyChain Angular platform. Module federation allows you to split your application into independently deployable micro-frontends.
 
 ---
 

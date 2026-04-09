@@ -1,4 +1,4 @@
-# Symphony — Angular Micro-Frontend Architecture
+# SupplyChain — Angular Micro-Frontend Architecture
 
 A multi-app Angular workspace built with **Module Federation**. Three independent Angular applications share a common UI component library and communicate through a mock REST API.
 
